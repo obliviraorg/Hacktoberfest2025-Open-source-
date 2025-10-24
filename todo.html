@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Simple Todo</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Arial;padding:2rem;background:#f6fbff}
+  .app{max-width:640px;margin:0 auto;background:white;padding:1.5rem;border-radius:10px;box-shadow:0 6px 20px rgba(10,20,40,0.06)}
+  input[type="text"]{width:100%;padding:.8rem;border-radius:8px;border:1px solid #e6eef8}
+  ul{list-style:none;padding:0;margin-top:1rem}
+  li{display:flex;align-items:center;justify-content:space-between;padding:.6rem;border-bottom:1px solid #f1f6fb}
+  .done{text-decoration:line-through;color:#9aaec2}
+  button.icon{background:none;border:none;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="app">
+    <h2>Todo</h2>
+    <form id="form"><input id="task" placeholder="Add task..." required></form>
+    <ul id="list"></ul>
+  </div>
+
+<script>
+const form = document.getElementById('form');
+const taskInput = document.getElementById('task');
+const list = document.getElementById('list');
+
+let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+
+function render() {
+  list.innerHTML = '';
+  todos.forEach((t, i) => {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = t.text;
+    if (t.done) label.classList.add('done');
+    label.addEventListener('click', () => { toggleDone(i); });
+    const remove = document.createElement('button');
+    remove.textContent = '✖';
+    remove.className = 'icon';
+    remove.addEventListener('click', () => { removeTodo(i); });
+    li.append(label, remove);
+    list.appendChild(li);
+  });
+  localStorage.setItem('todos', JSON.stringify(todos));
+}
+
+function toggleDone(i) { todos[i].done = !todos[i].done; render(); }
+function removeTodo(i) { todos.splice(i,1); render(); }
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const text = taskInput.value.trim();
+  if (!text) return;
+  todos.push({ text, done: false });
+  taskInput.value = '';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
